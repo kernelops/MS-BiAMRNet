@@ -51,13 +51,6 @@ SHA-256 of the checkpoints:
 | `weights/rml2016_10a/ms_biamrnet_rml2016_10a_best.pth` | `59dbad12f1e552b16cd3006b66468945d61fc631453830dbd2bea1b76fac6bb9` |
 | `weights/rml2016_10b/ms_biamrnet_rml2016_10b_best.pth` | `33a46556c72992108f02f3d8546de1d5bae22b4197de2a270daaf50b817e8f0c` |
 
-## Known issues
-
-Only comments were edited in the notebooks. Code and recorded outputs are as they were when the notebooks ran.
-
-- In the w/o-AP and w/o-SNR notebooks, the cell that reloads the checkpoint for the XAI section fails with `FileNotFoundError` (wrong checkpoint path). Training and test results come before it and are unaffected.
-- The 10a XAI notebook and the 10b revision notebook each contain one analysis cell twice, with slightly different printed numbers.
-
 ## License
 
 Code, notebooks and weights are released under the MIT License (see `LICENSE`). The datasets are not included and are licensed separately by DeepSig under CC BY-NC-SA 4.0.
