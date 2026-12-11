@@ -1,0 +1,95 @@
+{
+  "_note": "Reference copy of the settings hard-coded in the notebooks (CFG dict plus the class and dataset definitions). The notebooks do not read this file; if you change a value, change it in the notebook too.",
+  "seed": 42,
+  "multi_seed_runs": [42, 101, 202],
+  "determinism": {
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": true,
+    "note": "cuDNN autotuning is enabled, so repeated runs with the same seed are not bit-identical."
+  },
+  "data": {
+    "split": {
+      "train": 0.70,
+      "val": 0.15,
+      "test": 0.15,
+      "stratify_by": "modulation class + SNR",
+      "random_state": 42
+    },
+    "normalisation": "per-channel z-score, statistics computed on the training split only",
+    "snr_range_db": [-20.0, 18.0],
+    "snr_normalised_to": [-1.0, 1.0],
+    "rml2016_10a": {
+      "file": "RML2016.10a_dict.pkl",
+      "samples": 220000,
+      "classes": ["8PSK", "AM-DSB", "AM-SSB", "BPSK", "CPFSK", "GFSK", "PAM4", "QAM16", "QAM64", "QPSK", "WBFM"],
+      "split_sizes": {"train": 154000, "val": 33000, "test": 33000}
+    },
+    "rml2016_10b": {
+      "file": "RML2016.10b.dat",
+      "samples": 1200000,
+      "classes": ["8PSK", "AM-DSB", "BPSK", "CPFSK", "GFSK", "PAM4", "QAM16", "QAM64", "QPSK", "WBFM"],
+      "split_sizes": {"train": 840000, "val": 180000, "test": 180000}
+    }
+  },
+  "input_features": {
+    "iq": "raw I/Q, shape (2, 128)",
+    "ap": "amplitude and differential phase derived from I/Q, shape (2, 128)"
+  },
+  "model": {
+    "name": "MS-BiAMRNet (HybridAMRNet in the notebooks)",
+    "stem": {
+      "branches": ["iq", "ap"],
+      "multiscale_kernel_sizes": [3, 5, 7, 9],
+      "block_channels": [64, 128],
+      "se_reduction": 8,
+      "max_pool_after_block1": 2
+    },
+    "bilstm": {"hidden_size": 192, "num_layers": 2, "bidirectional": true},
+    "temporal_projection": 256,
+    "additive_attention_hidden": 128,
+    "snr_embedding": {"input": 1, "hidden": 32, "output": 32},
+    "classifier_head": [192, 96],
+    "dropout": 0.25,
+    "attention_dropout": 0.10,
+    "parameters": {"rml2016_10a": 2461723, "rml2016_10b": 2461626}
+  },
+  "training": {
+    "optimizer": "AdamW",
+    "weight_decay": 0.0001,
+    "batch_size": {"stage1": 64, "stage2": 64, "eval": 256},
+    "epochs": {"stage1": 22, "stage2": 30},
+    "learning_rate": {"stage1": 0.0005, "stage2": 0.0002, "min": 1e-06},
+    "scheduler": {"type": "ReduceLROnPlateau", "mode": "max", "factor": 0.2, "patience": 5},
+    "early_stop_patience": 12,
+    "grad_clip": 1.0,
+    "mixed_precision": true,
+    "label_smoothing": 0.03,
+    "mixup": {"alpha": 0.20, "probability": 0.50, "stage": 1},
+    "stage2_sampling": {
+      "hard_classes": ["WBFM", "QAM16", "QPSK", "8PSK"],
+      "hard_class_weight": 1.20,
+      "low_snr_db": [-20, -18, -16, -14, -12, -10, -8, -6],
+      "low_snr_weight": 1.40,
+      "mid_snr_db": [-4, -2, 0, 2],
+      "mid_snr_weight": 1.10
+    },
+    "augmentation_train_only": {
+      "phase_rotation_rad": 0.22,
+      "time_shift_max_samples": 6,
+      "gaussian_noise_sigma": [0.001, 0.0045],
+      "probabilities_stage1": {"phase": 0.15, "noise": 0.20, "shift": 0.20},
+      "probabilities_stage2": {"phase": 0.35, "noise": 0.35, "shift": 0.30}
+    },
+    "focal_loss": {"used": false, "gamma": 1.5},
+    "checkpoint_score": {
+      "formula": "0.40*accuracy + 0.20*macro_F1 + 0.20*mean_acc_low_SNR + 0.20*mean_acc_high_SNR",
+      "high_snr_db": [4, 6, 8, 10, 12, 14, 16, 18]
+    }
+  },
+  "ablation_switches": {
+    "without_ap_branch": "CFG['use_amp_phase_branch'] = False",
+    "without_snr_embedding": "SNR embedding replaced by a zero vector in HybridAMRNet.forward",
+    "without_se": "SEBlock removed from the stems",
+    "without_multiscale": "ResMultiScaleBlock replaced by a single-kernel stem (SimpleStem)"
+  }
+}

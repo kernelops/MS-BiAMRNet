@@ -1,0 +1,10 @@
+# Python 3.12 or newer. The notebooks were run on Kaggle (Python 3.12 and 3.13, NVIDIA Tesla T4).
+# The exact Kaggle package versions were not recorded in the notebooks, so these are minimum versions.
+# torch >= 2.3 is required for torch.amp.GradScaler("cuda").
+torch>=2.3
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.3
+matplotlib>=3.8
+seaborn>=0.13
+jupyter>=1.0
