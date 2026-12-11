@@ -1,0 +1,12 @@
+{
+  "overall_acc": 0.6943555555555555,
+  "overall_f1": 0.6925960938868887,
+  "overall_prec": 0.7069282167549336,
+  "overall_rec": 0.6943555555555555,
+  "best_epoch": 22,
+  "best_stage": 1,
+  "best_score": 0.6734704811176121,
+  "low_snr_mean_test": 0.3490416666666667,
+  "high_snr_mean_test": 0.9370416666666666,
+  "use_amp_phase_branch": true
+}
