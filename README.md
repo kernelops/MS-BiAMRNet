@@ -9,10 +9,10 @@ The model (`HybridAMRNet` in the code) has two input branches, raw I/Q and deriv
 ```
 notebooks/
   rml2016_10a/, rml2016_10b/
-    initial_submission/   full model and four ablations (01 to 05)
-    revision_1/           retrained full model with extra analyses
+    ablation_study/       full model and four ablations (01 to 05)
+    extended_analysis/    retrained full model with extra analyses
 weights/                  trained checkpoints and normalisation statistics
-results/                  metrics saved by the revision_1 notebooks
+results/                  metrics saved by the extended_analysis notebooks
 configs/                  hyperparameters, split and seed settings
 data/                     dataset download and preparation notes
 ```
@@ -35,14 +35,14 @@ The notebooks were run on Kaggle with a GPU (Python 3.12 / 3.13). Exact package 
 2. In the first code cell of a notebook, set `DATA_PATH` and `OUTDIR`, and delete the line that lists `/kaggle/input` (it only works on Kaggle).
 3. Run all cells. Training has two stages, 22 + 30 epochs at most.
 
-To use a shipped checkpoint without retraining, run the `revision_1/01_...` notebook up to the cell that defines `train_one_stage`, skip the two cells that call it, and copy the checkpoint to `OUTDIR/best_hybrid_amrnet2016.pth`. Then continue from the cell that loads the best checkpoint. Checkpoints are loaded with `weights_only=False`, so only use files you trust.
+To use a shipped checkpoint without retraining, run the `extended_analysis/01_...` notebook up to the cell that defines `train_one_stage`, skip the two cells that call it, and copy the checkpoint to `OUTDIR/best_hybrid_amrnet2016.pth`. Then continue from the cell that loads the best checkpoint. Checkpoints are loaded with `weights_only=False`, so only use files you trust.
 
 ## Reproducibility
 
 - Seed 42 is set for `random`, `numpy` and `torch`, and the data split uses `random_state=42`. Seeds 42, 101 and 202 are used for the multi-seed repeat.
 - Runs are not bit-identical: cuDNN benchmarking and mixed precision are on. Expect about one point of accuracy variation between repeated runs.
 - All hyperparameters are in `configs/ms_biamrnet_config.json`. The notebooks do not read this file, so change the `CFG` dictionary inside the notebook.
-- Only the weights of the `revision_1` runs are available. The initial runs and the retraining inside the XAI notebook were not saved.
+- The shipped weights come from the `extended_analysis/01_...` notebooks. Weights from the `ablation_study` runs and from the retraining inside the XAI notebook were not saved.
 
 SHA-256 of the checkpoints:
 
